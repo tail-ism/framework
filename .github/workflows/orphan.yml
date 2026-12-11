@@ -1,0 +1,39 @@
+name: Create Blank Orphan Branch
+
+on:
+  # push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  create-orphan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create blank orphan branch with README
+        run: |
+          BRANCH="blank"
+          
+          # Configure git identity to the user who triggered the workflow
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+
+          # Create orphan branch and wipe tracked files
+          git checkout --orphan "$BRANCH"
+          git rm -rf .
+
+          # Remove any remaining untracked files or folders (including .github)
+          git clean -fdx
+
+          # Create basic README.md and commit
+          echo "# $BRANCH" > README.md
+          echo "This is an orphan branch." >> README.md
+          git add README.md
+          git commit -m "Initial commit on orphan branch"
+
+          # Push to remote
+          git push -u origin "$BRANCH"
